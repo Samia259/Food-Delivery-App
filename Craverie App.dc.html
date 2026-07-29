@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="stylesheet" href="organic.css">
+<script src="./image-slot.js"></script>
+<style>
+body{margin:0}
+@keyframes feastlySheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes feastlyFade{from{opacity:0}to{opacity:1}}
+a{color:var(--color-accent)}
+a:hover{color:var(--color-accent-700)}
+</style>
+</helmet>
+
+<div style="display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--color-bg);padding:56px 24px;min-height:960px;box-sizing:border-box;font-family:var(--font-body)">
+<div class="text-muted" style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;font-weight:600">Craverie &middot; iOS prototype (Android mirrors this layout)</div>
+
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402,874">
+
+<sc-if value="{{ showLogin }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Login" style="padding:80px 24px 40px;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;align-items:center">
+  <div style="font-family:var(--font-heading);font-size:30px;color:var(--color-text);margin-bottom:6px">Craverie</div>
+  <div class="text-muted" style="font-size:13.5px;margin-bottom:20px;text-align:center">Sign in to your account</div>
+
+  <div class="field" style="width:100%;margin-bottom:16px">
+    <label>Log in as</label>
+    <div class="seg" style="width:100%">
+      <sc-for list="{{ loginRoles }}" as="lr" hint-placeholder-count="3">
+        <label class="seg-opt" style="flex:1;justify-content:center">
+          <input type="radio" name="login-role" checked="{{ lr.selected }}" onChange="{{ lr.onSelect }}" />
+          {{ lr.title }}
+        </label>
+      </sc-for>
+    </div>
+  </div>
+
+  <div class="field" style="width:100%;margin-bottom:10px">
+    <label>Email</label>
+    <input value="{{ loginEmail }}" onChange="{{ setLoginEmail }}" class="input" placeholder="you@email.com" />
+  </div>
+  <div class="field" style="width:100%;margin-bottom:8px">
+    <label>Password</label>
+    <input type="password" value="{{ loginPassword }}" onChange="{{ setLoginPassword }}" class="input" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" />
+  </div>
+  <div class="text-muted" style="font-size:12px;margin-bottom:20px;text-align:center">{{ loginRoleHint }}</div>
+
+  <div onClick="{{ submitLogin }}" class="btn btn-primary btn-block" style="width:100%;height:48px;font-size:15px;cursor:pointer;margin-top:0">Log in</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showAdminApp }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Admin Dashboard" style="padding:60px 20px 90px;box-sizing:border-box;min-height:100%;position:relative">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div style="font-family:var(--font-heading);font-size:22px;color:var(--color-text)">{{ adminTabTitle }}</div>
+    <div onClick="{{ logout }}" style="font-size:13px;color:var(--color-accent-700);font-weight:700;cursor:pointer">Log out</div>
+  </div>
+
+  <sc-if value="{{ showAdminOverview }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;gap:10px;margin-bottom:22px">
+      <sc-for list="{{ adminStats }}" as="stat" hint-placeholder-count="3">
+        <div class="card elev-sm" style="flex:1;gap:2px;padding:12px">
+          <div class="card-meta">{{ stat.label }}</div>
+          <div style="font-family:var(--font-heading);font-size:18px;color:var(--color-text)">{{ stat.value }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-family:var(--font-heading);font-size:15px;color:var(--color-text);margin-bottom:10px">Restaurants</div>
+    <sc-for list="{{ adminRestaurants }}" as="ar" hint-placeholder-count="5">
+      <div class="card elev-sm" style="flex-direction:row;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="flex:1;min-width:0">
+          <div class="card-title" style="font-size:14.5px">{{ ar.name }}</div>
+          <div class="card-meta">{{ ar.cuisine }}</div>
+        </div>
+        <div onClick="{{ ar.onToggle }}" class="{{ ar.badgeClass }}" style="cursor:pointer">{{ ar.statusLabel }}</div>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ showAdminTeam }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:10px">
+      <div onClick="{{ addEmployee }}" class="btn btn-secondary" style="cursor:pointer;font-size:12.5px">+ Add employee</div>
+    </div>
+    <sc-for list="{{ employeesView }}" as="em" hint-placeholder-count="4">
+      <div class="card elev-sm" style="gap:8px;margin-bottom:10px">
+        <div style="display:flex;gap:8px">
+          <input value="{{ em.name }}" onChange="{{ em.onNameChange }}" class="input" style="flex:1" placeholder="Employee name" />
+          <div onClick="{{ em.onRemove }}" class="btn btn-icon btn-secondary" style="flex-shrink:0">&times;</div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div class="card-meta" style="flex-shrink:0">{{ em.restaurantName }}</div>
+          <div onClick="{{ em.onToggleStatus }}" class="{{ em.statusClass }}" style="cursor:pointer;flex-shrink:0">{{ em.status }}</div>
+        </div>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ showAdminSalary }}" hint-placeholder-val="{{ false }}">
+    <div class="card elev-sm" style="margin-bottom:16px;gap:2px">
+      <div class="card-meta">Total monthly payroll</div>
+      <div style="font-family:var(--font-heading);font-size:20px;color:var(--color-text)">{{ totalPayrollStr }}</div>
+    </div>
+    <sc-for list="{{ employeesView }}" as="em" hint-placeholder-count="4">
+      <div class="card elev-sm" style="flex-direction:row;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="flex:1;min-width:0">
+          <div class="card-title" style="font-size:14.5px">{{ em.name }}</div>
+          <div class="card-meta">{{ em.restaurantName }}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="text-muted" style="font-size:12px">$</span>
+          <input type="number" value="{{ em.salary }}" onChange="{{ em.onSalaryChange }}" class="input" style="width:90px" />
+        </div>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ showAdminLeave }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ leaveRequestsEmpty }}" hint-placeholder-val="{{ false }}">
+      <div class="text-muted" style="font-size:13px;padding-bottom:14px">No leave requests yet.</div>
+    </sc-if>
+    <sc-for list="{{ adminLeaveRequestsView }}" as="lr" hint-placeholder-count="2">
+      <div class="card elev-sm" style="margin-bottom:10px;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div class="card-title" style="font-size:14px">{{ lr.employeeName }}</div>
+          <div class="{{ lr.statusClass }}">{{ lr.status }}</div>
+        </div>
+        <div class="card-body">{{ lr.reason }} &middot; {{ lr.days }} day(s)</div>
+        <sc-if value="{{ lr.isPending }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:8px">
+            <div onClick="{{ lr.onApprove }}" class="btn btn-primary" style="flex:1;cursor:pointer">Approve</div>
+            <div onClick="{{ lr.onReject }}" class="btn btn-secondary" style="flex:1;cursor:pointer">Reject</div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ showAdminPromotions }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:10px">
+      <div onClick="{{ addPromotion }}" class="btn btn-secondary" style="cursor:pointer;font-size:12.5px">+ Add promo</div>
+    </div>
+    <sc-for list="{{ promotionsView }}" as="pr" hint-placeholder-count="2">
+      <div class="card elev-sm" style="gap:8px;margin-bottom:10px">
+        <div style="display:flex;gap:8px">
+          <input value="{{ pr.code }}" onChange="{{ pr.onCodeChange }}" class="input" style="flex:1" placeholder="PROMOCODE" />
+          <div onClick="{{ pr.onRemove }}" class="btn btn-icon btn-secondary" style="flex-shrink:0">&times;</div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="card-meta">{{ pr.desc }}</div>
+          <div onClick="{{ pr.onToggleActive }}" class="{{ pr.activeClass }}" style="cursor:pointer">{{ pr.activeLabel }}</div>
+        </div>
+      </div>
+    </sc-for>
+  </sc-if>
+</div>
+
+<div style="position:absolute;bottom:0;left:0;right:0;height:78px;background:var(--color-surface);border-top:1px solid var(--color-divider);display:flex;align-items:flex-start;justify-content:space-around;padding-top:10px;z-index:8">
+  <sc-for list="{{ adminTabItems }}" as="tb" hint-placeholder-count="4">
+    <div onClick="{{ tb.onClick }}" style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;width:70px">
+      <div style="{{ tb.dotStyle }}"></div>
+      <div style="{{ tb.labelStyle }}">{{ tb.label }}</div>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ showEmployeeApp }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Employee" style="padding:60px 20px 90px;box-sizing:border-box;min-height:100%;position:relative">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div style="font-family:var(--font-heading);font-size:22px;color:var(--color-text)">{{ employeeTabTitle }}</div>
+    <div class="tag tag-neutral">{{ unreadLabel }}</div>
+  </div>
+
+  <sc-if value="{{ showQueueTab }}" hint-placeholder-val="{{ true }}">
+    <sc-for list="{{ employeeQueueView }}" as="q" hint-placeholder-count="3">
+      <div class="card elev-sm" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div class="card-title">{{ q.restaurant }}</div>
+          <div class="card-meta">{{ q.id }}</div>
+        </div>
+        <div class="card-body">{{ q.items }}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="{{ q.statusClass }}">{{ q.status }}</div>
+          <sc-if value="{{ q.canAdvance }}" hint-placeholder-val="{{ true }}">
+            <div onClick="{{ q.onAdvance }}" class="btn btn-primary" style="cursor:pointer">{{ q.nextLabel }}</div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ showAttendanceTab }}" hint-placeholder-val="{{ false }}">
+    <div class="card elev-sm" style="margin-bottom:16px;align-items:center;text-align:center;padding:24px">
+      <div class="card-meta">{{ attendanceStatusLabel }}</div>
+      <div style="font-family:var(--font-heading);font-size:20px;color:var(--color-text);margin:6px 0 14px">{{ clockDisplay }}</div>
+      <div onClick="{{ toggleClock }}" class="btn btn-primary" style="cursor:pointer;padding-inline:24px">{{ clockButtonLabel }}</div>
+    </div>
+    <div style="font-family:var(--font-heading);font-size:14px;color:var(--color-text);margin-bottom:8px">This week</div>
+    <sc-for list="{{ attendanceHistoryView }}" as="ah" hint-placeholder-count="5">
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--color-divider)">
+        <span style="font-size:13.5px;color:var(--color-text)">{{ ah.day }}</span>
+        <span class="{{ ah.statusClass }}">{{ ah.status }}</span>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ showLeaveTab }}" hint-placeholder-val="{{ false }}">
+    <div class="card elev-sm" style="margin-bottom:16px;gap:4px">
+      <div class="card-meta">Leave balance</div>
+      <div style="font-family:var(--font-heading);font-size:20px;color:var(--color-text)">{{ leaveBalance }} days</div>
+    </div>
+    <div style="font-family:var(--font-heading);font-size:14px;color:var(--color-text);margin-bottom:8px">Request leave</div>
+    <input value="{{ leaveReason }}" onChange="{{ setLeaveReason }}" class="input" placeholder="Reason" style="margin-bottom:8px" />
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input type="number" value="{{ leaveDays }}" onChange="{{ setLeaveDays }}" class="input" placeholder="Days" style="width:90px" />
+      <div onClick="{{ submitLeaveRequest }}" class="btn btn-primary" style="flex:1;cursor:pointer">Submit request</div>
+    </div>
+    <div style="font-family:var(--font-heading);font-size:14px;color:var(--color-text);margin:16px 0 8px">Your requests</div>
+    <sc-for list="{{ leaveRequestsView }}" as="lr" hint-placeholder-count="2">
+      <div class="card elev-sm" style="flex-direction:row;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="flex:1;min-width:0">
+          <div class="card-title" style="font-size:14px">{{ lr.reason }}</div>
+          <div class="card-meta">{{ lr.days }} day(s)</div>
+        </div>
+        <div class="{{ lr.statusClass }}">{{ lr.status }}</div>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ showSalaryTab }}" hint-placeholder-val="{{ false }}">
+    <div class="card elev-sm" style="margin-bottom:16px;gap:4px">
+      <div class="card-meta">Monthly salary</div>
+      <div style="font-family:var(--font-heading);font-size:22px;color:var(--color-text)">{{ salaryAmountStr }}</div>
+    </div>
+    <div style="font-family:var(--font-heading);font-size:14px;color:var(--color-text);margin-bottom:8px">Payment history</div>
+    <sc-for list="{{ payHistoryView }}" as="ph" hint-placeholder-count="3">
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--color-divider)">
+        <span style="font-size:13.5px;color:var(--color-text)">{{ ph.month }}</span>
+        <span class="tag tag-accent-2">{{ ph.amount }}</span>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ showProfileTab }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:20px">
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--color-accent-200);display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-size:19px;color:var(--color-accent-800);margin-bottom:10px">{{ employeeInitials }}</div>
+      <input value="{{ employeeName }}" onChange="{{ setEmployeeSelfName }}" class="input" style="font-family:var(--font-heading);font-size:16px;text-align:center;border:none;background:transparent" />
+      <div class="card-meta">{{ employeeRestaurantName }}</div>
+    </div>
+    <div style="font-family:var(--font-heading);font-size:14px;color:var(--color-text);margin-bottom:8px">Notifications</div>
+    <sc-for list="{{ notificationsView }}" as="n" hint-placeholder-count="3">
+      <div onClick="{{ n.onRead }}" style="{{ n.rowStyle }}">
+        <div style="{{ n.dotStyle }}"></div>
+        <span style="font-size:13.5px;color:var(--color-text)">{{ n.text }}</span>
+      </div>
+    </sc-for>
+    <div onClick="{{ logout }}" class="btn btn-secondary btn-block" style="margin-top:20px;cursor:pointer">Log out</div>
+  </sc-if>
+</div>
+
+<div style="position:absolute;bottom:0;left:0;right:0;height:78px;background:var(--color-surface);border-top:1px solid var(--color-divider);display:flex;align-items:flex-start;justify-content:space-around;padding-top:10px;z-index:8">
+  <sc-for list="{{ employeeTabItems }}" as="tb" hint-placeholder-count="5">
+    <div onClick="{{ tb.onClick }}" style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;width:60px">
+      <div style="{{ tb.dotStyle }}"></div>
+      <div style="{{ tb.labelStyle }}">{{ tb.label }}</div>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ showHome }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="Home" style="padding:60px 20px 100px;box-sizing:border-box;min-height:100%">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div>
+      <div class="text-muted" style="font-size:12px">Deliver to</div>
+      <div style="display:flex;align-items:center;gap:6px;font-family:var(--font-heading);font-size:16px;color:var(--color-text)">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--color-accent);flex-shrink:0"></div>
+        742 Evergreen Terrace
+        <span class="text-muted" style="font-size:11px">&#9662;</span>
+      </div>
+    </div>
+    <div style="width:40px;height:40px;border-radius:50%;background:var(--color-accent-200);display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);color:var(--color-accent-800);flex-shrink:0">AM</div>
+  </div>
+
+  <div onClick="{{ navSearch }}" class="input" style="height:46px;display:flex;align-items:center;margin-bottom:18px;cursor:pointer;box-shadow:var(--shadow-sm)">
+    <span class="text-muted" style="font-size:14.5px">Search restaurants or dishes&hellip;</span>
+  </div>
+
+  <div style="border-radius:var(--radius-lg);background:var(--color-accent);padding:18px 20px;margin-bottom:22px;color:var(--color-bg)">
+    <div style="font-family:var(--font-heading);font-size:18px;margin-bottom:4px">20% off your order</div>
+    <div style="font-size:13px;opacity:0.9">Use code HUNGRY20 at checkout</div>
+  </div>
+
+  <div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:24px;padding-bottom:2px">
+    <sc-for list="{{ homeCategoryChips }}" as="cat" hint-placeholder-count="5">
+      <div onClick="{{ cat.onClick }}" class="{{ cat.className }}" style="padding:10px 16px;font-size:13px;cursor:pointer;white-space:nowrap;flex-shrink:0">{{ cat.label }}</div>
+    </sc-for>
+  </div>
+
+  <div style="margin-bottom:24px">
+    <div style="font-family:var(--font-heading);font-size:15px;color:var(--color-text);margin-bottom:12px">Order again</div>
+    <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:2px">
+      <sc-for list="{{ reorderHomeItems }}" as="ro" hint-placeholder-count="2">
+        <div onClick="{{ ro.onClick }}" style="flex:none;width:140px;cursor:pointer">
+          <image-slot id="{{ ro.photoId }}" shape="rounded" radius="12" placeholder="item photo" style="width:140px;height:100px"></image-slot>
+          <div style="font-family:var(--font-heading);font-size:13px;color:var(--color-text);margin-top:8px;line-height:1.25">{{ ro.item.name }}</div>
+          <div class="text-muted" style="font-size:12px;margin-top:2px">{{ ro.restaurant.name }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="font-family:var(--font-heading);font-size:15px;color:var(--color-text);margin-bottom:4px">Popular near you</div>
+  <sc-if value="{{ homeEmptyState }}" hint-placeholder-val="{{ false }}">
+    <div class="text-muted" style="padding:24px 0;font-size:13.5px">No restaurants match this filter &mdash; try another category.</div>
+  </sc-if>
+  <sc-for list="{{ homeRestaurants }}" as="r" hint-placeholder-count="5">
+    <div onClick="{{ r.onClick }}" style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--color-divider);cursor:pointer">
+      <image-slot id="{{ r.thumbId }}" shape="rounded" radius="14" placeholder="restaurant photo" style="width:72px;height:72px;flex-shrink:0"></image-slot>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="font-family:var(--font-heading);font-size:15px;color:var(--color-text)">{{ r.name }}</div>
+          <sc-if value="{{ r.isHalal }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent-2" style="font-size:10px;padding:2px 8px">Halal</span></sc-if>
+        </div>
+        <div class="text-muted" style="font-size:12.5px;margin:2px 0 4px">{{ r.cuisine }}</div>
+        <div class="text-muted" style="font-size:12.5px;display:flex;gap:6px;align-items:center">
+          <span style="color:var(--color-text);font-weight:600">&#9733; {{ r.rating }}</span>
+          <span>({{ r.reviews }})</span><span>&middot;</span><span>{{ r.priceTier }}</span>
+          <span>&middot;</span><span>{{ r.eta }}</span><span>&middot;</span><span>{{ r.feeStr }}</span>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ showSearch }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Search" style="padding:60px 20px 100px;box-sizing:border-box;min-height:100%">
+  <div style="font-family:var(--font-heading);font-size:26px;color:var(--color-text);margin-bottom:16px">Search</div>
+  <input value="{{ searchQuery }}" onChange="{{ onSearchChange }}" placeholder="Search restaurants or dishes" class="input" style="height:46px;margin-bottom:20px" />
+  <sc-if value="{{ showRecentSearches }}" hint-placeholder-val="{{ true }}">
+    <div class="text-muted" style="font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px">Recent searches</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px">
+      <sc-for list="{{ recentSearchChips }}" as="rs" hint-placeholder-count="3">
+        <div onClick="{{ rs.onClick }}" class="tag tag-outline" style="padding:8px 14px;font-size:13px;cursor:pointer">{{ rs.label }}</div>
+      </sc-for>
+    </div>
+  </sc-if>
+  <div class="text-muted" style="font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px">{{ searchResultsLabel }}</div>
+  <sc-for list="{{ searchResultsView }}" as="r" hint-placeholder-count="5">
+    <div onClick="{{ r.onClick }}" style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--color-divider);cursor:pointer">
+      <image-slot id="{{ r.thumbId }}" shape="rounded" radius="14" placeholder="restaurant photo" style="width:72px;height:72px;flex-shrink:0"></image-slot>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="font-family:var(--font-heading);font-size:15px;color:var(--color-text)">{{ r.name }}</div>
+          <sc-if value="{{ r.isHalal }}" hint-placeholder-val="{{ false }}"><span class="tag tag-accent-2" style="font-size:10px;padding:2px 8px">Halal</span></sc-if>
+        </div>
+        <div class="text-muted" style="font-size:12.5px;margin:2px 0 4px">{{ r.cuisine }}</div>
+        <div class="text-muted" style="font-size:12.5px;display:flex;gap:6px;align-items:center">
+          <span style="color:var(--color-text);font-weight:600">&#9733; {{ r.rating }}</span>
+          <span>({{ r.reviews }})</span><span>&middot;</span><span>{{ r.eta }}</span>
+        </div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ showOrders }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Orders" style="padding:60px 20px 100px;box-sizing:border-box;min-height:100%">
+  <div style="font-family:var(--font-heading);font-size:26px;color:var(--color-text);margin-bottom:18px">Orders</div>
+  <sc-for list="{{ pastOrdersView }}" as="o" hint-placeholder-count="3">
+    <div class="card elev-sm" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div class="card-title">{{ o.restaurantName }}</div>
+        <div class="card-meta">{{ o.date }}</div>
+      </div>
+      <div class="card-body">{{ o.summary }}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-family:var(--font-heading);font-size:14px;color:var(--color-text)">{{ o.total }}</div>
+        <div onClick="{{ o.onReorder }}" class="btn btn-primary" style="cursor:pointer">Reorder</div>
+      </div>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ showAccount }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Account" style="padding:60px 20px 100px;box-sizing:border-box;min-height:100%">
+  <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:24px">
+    <div style="width:72px;height:72px;border-radius:50%;background:var(--color-accent-200);display:flex;align-items:center;justify-content:center;font-family:var(--font-heading);font-size:22px;color:var(--color-accent-800);margin-bottom:10px">{{ profileInitials }}</div>
+    <input value="{{ profileName }}" onChange="{{ setProfileName }}" class="input" style="font-family:var(--font-heading);font-size:17px;color:var(--color-text);text-align:center;border:none;background:transparent;height:auto;padding:2px 8px;width:auto;max-width:220px" />
+    <input value="{{ profileEmail }}" onChange="{{ setProfileEmail }}" class="input" style="font-size:13px;color:var(--color-text);opacity:0.7;text-align:center;border:none;background:transparent;height:auto;padding:2px 8px;width:auto;max-width:220px" />
+  </div>
+  <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin:0 4px 8px">Account</div>
+  <div class="card elev-sm" style="padding:4px 16px;margin-bottom:16px">
+    <sc-for list="{{ accountRows }}" as="row" hint-placeholder-count="4">
+      <div onClick="{{ row.onClick }}" style="{{ row.rowStyle }}">
+        <span>{{ row.label }}</span><span class="text-muted">&rsaquo;</span>
+      </div>
+    </sc-for>
+  </div>
+  <div class="text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin:0 4px 8px">Support</div>
+  <div class="card elev-sm" style="padding:4px 16px">
+    <sc-for list="{{ supportRows }}" as="row" hint-placeholder-count="2">
+      <div onClick="{{ row.onClick }}" style="{{ row.rowStyle }}">
+        <span>{{ row.label }}</span><span class="text-muted">&rsaquo;</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showAccountSheet }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeAccountSheet }}" style="position:absolute;inset:0;background:color-mix(in srgb,var(--color-neutral-900) 55%,transparent);z-index:10;animation:feastlyFade 0.18s ease-out"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:78%;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;z-index:11;display:flex;flex-direction:column;animation:feastlySheetUp 0.26s cubic-bezier(0.32,0.72,0,1);box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:center;padding:10px 0 4px;flex-shrink:0">
+      <div style="width:36px;height:5px;border-radius:3px;background:var(--color-divider)"></div>
+    </div>
+    <div onClick="{{ closeAccountSheet }}" class="btn btn-icon btn-secondary" style="position:absolute;top:14px;right:14px;font-size:16px">&times;</div>
+    <div style="flex:1;overflow:auto;padding:8px 20px 24px">
+      <div style="font-family:var(--font-heading);font-size:19px;color:var(--color-text);margin:14px 0 16px">{{ accountSheetTitle }}</div>
+
+      <sc-if value="{{ isAddressesSheet }}" hint-placeholder-val="{{ false }}">
+        <sc-for list="{{ addressesView }}" as="a" hint-placeholder-count="2">
+          <div class="card elev-sm" style="margin-bottom:12px;gap:8px">
+            <input value="{{ a.label }}" onChange="{{ a.onLabelChange }}" class="input" placeholder="Label (Home, Work)" />
+            <input value="{{ a.line }}" onChange="{{ a.onLineChange }}" class="input" placeholder="Street address" />
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div onClick="{{ a.onSetDefault }}" class="{{ a.defaultClass }}">{{ a.defaultLabel }}</div>
+              <div onClick="{{ a.onRemove }}" style="font-size:12px;color:var(--color-accent-700);cursor:pointer">Remove</div>
+            </div>
+          </div>
+        </sc-for>
+        <div onClick="{{ addAddress }}" class="btn btn-secondary btn-block" style="cursor:pointer">Add address</div>
+      </sc-if>
+
+      <sc-if value="{{ isPaymentSheet }}" hint-placeholder-val="{{ false }}">
+        <sc-for list="{{ paymentMethodsView }}" as="p" hint-placeholder-count="2">
+          <div class="card elev-sm" style="margin-bottom:12px;gap:8px">
+            <input value="{{ p.label }}" onChange="{{ p.onLabelChange }}" class="input" placeholder="Card label" />
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div onClick="{{ p.onSetDefault }}" class="{{ p.defaultClass }}">{{ p.defaultLabel }}</div>
+              <div onClick="{{ p.onRemove }}" style="font-size:12px;color:var(--color-accent-700);cursor:pointer">Remove</div>
+            </div>
+          </div>
+        </sc-for>
+        <div onClick="{{ addPayment }}" class="btn btn-secondary btn-block" style="cursor:pointer">Add payment method</div>
+      </sc-if>
+
+      <sc-if value="{{ isFavoritesSheet }}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{ favoritesEmpty }}" hint-placeholder-val="{{ false }}">
+          <div class="text-muted" style="font-size:13.5px;padding:20px 0">No favorites yet &mdash; heart a restaurant from its menu to save it here.</div>
+        </sc-if>
+        <sc-for list="{{ favoritesView }}" as="f" hint-placeholder-count="2">
+          <div class="card elev-sm" style="flex-direction:row;align-items:center;gap:10px;margin-bottom:10px">
+            <div style="flex:1;min-width:0">
+              <div class="card-title" style="font-size:14.5px">{{ f.name }}</div>
+              <div class="card-meta">{{ f.cuisine }}</div>
+            </div>
+            <div onClick="{{ f.onRemove }}" style="font-size:12px;color:var(--color-accent-700);cursor:pointer">Remove</div>
+          </div>
+        </sc-for>
+      </sc-if>
+
+      <sc-if value="{{ isPromotionsSheet }}" hint-placeholder-val="{{ false }}">
+        <div class="card elev-sm" style="margin-bottom:10px;gap:4px">
+          <div class="card-title" style="font-size:14.5px">HUNGRY20</div>
+          <div class="card-body">20% off your order, applied automatically at checkout.</div>
+        </div>
+        <div class="card elev-sm" style="gap:4px">
+          <div class="card-title" style="font-size:14.5px">Free delivery Fridays</div>
+          <div class="card-body">$0 delivery fee on orders over $15, every Friday.</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isHelpSheet }}" hint-placeholder-val="{{ false }}">
+        <div class="card-body" style="margin-bottom:14px">Reach us anytime at support@craverie.app or send a message below.</div>
+        <textarea value="{{ helpMessage }}" onChange="{{ setHelpMessage }}" placeholder="How can we help?" class="input" style="height:90px;margin-bottom:12px"></textarea>
+        <div onClick="{{ sendHelpMessage }}" class="btn btn-primary btn-block" style="cursor:pointer">{{ helpSendLabel }}</div>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showRestaurant }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Restaurant Detail" style="position:relative;min-height:100%">
+  <image-slot id="{{ heroId }}" shape="rect" placeholder="restaurant photo" style="width:100%;height:210px"></image-slot>
+  <div onClick="{{ goBack }}" class="btn btn-icon btn-secondary" style="position:absolute;top:56px;left:16px;z-index:6;background:var(--color-surface);box-shadow:var(--shadow-md);font-size:18px">&#8249;</div>
+  <div style="padding:20px 20px 110px">
+    <div style="font-family:var(--font-heading);font-size:23px;color:var(--color-text);margin-bottom:6px">{{ restaurant.name }}</div>
+    <div class="text-muted" style="font-size:13.5px;display:flex;gap:6px;align-items:center;margin-bottom:12px">
+      <span style="color:var(--color-text);font-weight:600">&#9733; {{ restaurant.rating }}</span>
+      <span>({{ restaurant.reviews }})</span><span>&middot;</span><span>{{ restaurant.priceTier }}</span><span>&middot;</span><span>{{ restaurant.cuisine }}</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:18px">
+      <div class="tag tag-neutral" style="padding:7px 12px;font-size:12.5px;font-weight:600">{{ restaurant.eta }}</div>
+      <div class="tag tag-neutral" style="padding:7px 12px;font-size:12.5px;font-weight:600">{{ restaurant.feeStr }}</div>
+    </div>
+    <div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:18px;padding-bottom:2px">
+      <sc-for list="{{ restaurantCategoryChips }}" as="cat" hint-placeholder-count="4">
+        <div onClick="{{ cat.onClick }}" class="{{ cat.className }}" style="padding:10px 16px;font-size:13px;cursor:pointer;white-space:nowrap;flex-shrink:0">{{ cat.label }}</div>
+      </sc-for>
+    </div>
+    <sc-for list="{{ filteredMenuView }}" as="item" hint-placeholder-count="4">
+      <div onClick="{{ item.onClick }}" style="display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--color-divider);cursor:pointer">
+        <div style="flex:1;min-width:0">
+          <div style="font-family:var(--font-heading);font-size:14.5px;color:var(--color-text);margin-bottom:3px">{{ item.name }}</div>
+          <div class="text-muted" style="font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px;line-height:1.4">{{ item.desc }}</div>
+          <div style="font-size:13.5px;font-weight:700;color:var(--color-text)">{{ item.priceStr }}</div>
+        </div>
+        <image-slot id="{{ item.thumbId }}" shape="rounded" radius="12" placeholder="item photo" style="width:64px;height:64px;flex-shrink:0"></image-slot>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ cartHasItems }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ openCart }}" style="position:absolute;bottom:20px;left:16px;right:16px;height:54px;border-radius:var(--radius-lg);background:var(--color-accent-900);color:var(--color-bg);display:flex;align-items:center;justify-content:space-between;padding:0 18px;box-shadow:var(--shadow-lg);cursor:pointer;z-index:6">
+      <span style="font-size:13.5px;font-weight:600">{{ cartCount }} item(s) &middot; {{ cartSubtotalStr }}</span>
+      <span style="font-size:13.5px;font-weight:700;color:var(--color-accent-300)">View cart &rsaquo;</span>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ showCart }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Cart and Checkout" style="padding:60px 20px 20px;box-sizing:border-box;min-height:100%;position:relative">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+    <div onClick="{{ goBack }}" class="btn btn-icon btn-secondary" style="font-size:18px">&#8249;</div>
+    <div style="font-family:var(--font-heading);font-size:21px;color:var(--color-text)">Your cart</div>
+  </div>
+
+  <sc-if value="{{ cartIsEmpty }}" hint-placeholder-val="{{ false }}">
+    <div class="text-muted" style="padding:60px 0;text-align:center;font-size:14px">Your cart is empty.</div>
+  </sc-if>
+
+  <sc-for list="{{ cartItemsView }}" as="c" hint-placeholder-count="2">
+    <div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--color-divider)">
+      <div style="flex:1;min-width:0">
+        <div style="font-family:var(--font-heading);font-size:14px;color:var(--color-text)">{{ c.qty }}&times; {{ c.name }}</div>
+        <sc-if value="{{ c.hasOptions }}" hint-placeholder-val="{{ false }}">
+          <div class="text-muted" style="font-size:12px;margin-top:2px">{{ c.optionsSummary }}</div>
+        </sc-if>
+        <div onClick="{{ c.onRemove }}" style="font-size:12px;color:var(--color-accent-700);margin-top:6px;cursor:pointer;display:inline-block">Remove</div>
+      </div>
+      <div style="font-weight:700;font-size:14px;color:var(--color-text);white-space:nowrap">{{ c.lineTotal }}</div>
+    </div>
+  </sc-for>
+
+  <div style="display:flex;gap:8px;margin:18px 0">
+    <input value="{{ promoCode }}" onChange="{{ setPromoCodeHandler }}" placeholder="Promo code" class="input" style="flex:1;min-width:0" />
+    <div onClick="{{ applyPromo }}" class="btn btn-primary" style="cursor:pointer">Apply</div>
+  </div>
+  <sc-if value="{{ promoApplied }}" hint-placeholder-val="{{ false }}">
+    <div style="font-size:12.5px;color:var(--color-accent-2-700);font-weight:600;margin:-10px 0 14px">HUNGRY20 applied &mdash; 20% off</div>
+  </sc-if>
+  <sc-if value="{{ promoErrorShown }}" hint-placeholder-val="{{ false }}">
+    <div style="font-size:12.5px;color:var(--color-accent-800);font-weight:600;margin:-10px 0 14px">{{ promoError }}</div>
+  </sc-if>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--color-divider)">
+    <div style="font-size:13.5px;color:var(--color-text)">Deliver to <span class="text-muted">742 Evergreen Terrace, Apt 4B</span></div>
+    <div class="text-muted">&rsaquo;</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-divider);margin-bottom:16px">
+    <div style="font-size:13.5px;color:var(--color-text)">Delivery instructions <span class="text-muted">Leave at door</span></div>
+    <div class="text-muted">&rsaquo;</div>
+  </div>
+
+  <div style="font-size:13px;font-weight:700;color:var(--color-text);margin-bottom:10px">Add a tip</div>
+  <div style="display:flex;gap:8px;margin-bottom:20px">
+    <sc-for list="{{ tipOptions }}" as="t" hint-placeholder-count="4">
+      <div onClick="{{ t.onClick }}" class="{{ t.className }}" style="padding:10px 16px;font-size:13px;cursor:pointer">{{ t.label }}</div>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--color-text);opacity:0.85;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>{{ cartSubtotalStr }}</span></div>
+    <div style="display:flex;justify-content:space-between"><span>Delivery fee</span><span>{{ deliveryFeeStr }}</span></div>
+    <div style="display:flex;justify-content:space-between"><span>Service fee</span><span>{{ serviceFeeStr }}</span></div>
+    <div style="display:flex;justify-content:space-between"><span>Tax</span><span>{{ taxStr }}</span></div>
+    <div style="display:flex;justify-content:space-between"><span>Tip</span><span>{{ tipStr }}</span></div>
+    <sc-if value="{{ promoApplied }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;justify-content:space-between;color:var(--color-accent-2-700)"><span>Promo (HUNGRY20)</span><span>{{ promoDiscountStr }}</span></div>
+    </sc-if>
+  </div>
+  <div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--color-divider);font-family:var(--font-heading);font-size:16px;color:var(--color-text)">
+    <span>Total</span><span>{{ grandTotalStr }}</span>
+  </div>
+  <div style="height:120px"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showCartFooter }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;bottom:0;left:0;right:0;padding:12px 16px 26px;background:linear-gradient(180deg,color-mix(in srgb,var(--color-bg) 0%,transparent) 0%,var(--color-bg) 22%);z-index:6">
+    <div style="display:flex;align-items:center;justify-content:space-between;background:var(--color-surface);border:1px solid var(--color-divider);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:10px;font-size:13px;color:var(--color-text);font-weight:600">
+      <span>Apple Pay</span><span class="text-muted" style="font-weight:500">&bull;&bull;&bull;&bull; 4242</span>
+    </div>
+    <div onClick="{{ placeOrder }}" class="btn btn-primary btn-block" style="height:52px;font-size:15px;cursor:pointer;margin-top:0">Place order &middot; {{ grandTotalStr }}</div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showTracking }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Live Order Tracking" style="padding:60px 20px 100px;box-sizing:border-box;min-height:100%">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div style="font-family:var(--font-heading);font-size:19px;color:var(--color-text)">Order #BD-892401</div>
+    <div onClick="{{ backToHome }}" style="font-size:13px;color:var(--color-accent-700);font-weight:700;cursor:pointer">Done</div>
+  </div>
+  <div style="{{ mapStyle }}">
+    <div style="width:16px;height:16px;border-radius:50%;background:var(--color-accent);border:3px solid var(--color-bg);box-shadow:var(--shadow-md)"></div>
+    <span>live map</span>
+  </div>
+  <div style="font-family:var(--font-heading);font-size:20px;color:var(--color-text);margin:16px 0 18px">Arriving in {{ etaMinutes }} min</div>
+
+  <div style="display:flex;align-items:center;margin-bottom:8px">
+    <sc-for list="{{ trackingSteps }}" as="st" hint-placeholder-count="4">
+      <div style="flex:1;display:flex;align-items:center">
+        <div style="{{ st.dotStyle }}"></div>
+        <sc-if value="{{ st.showLine }}" hint-placeholder-val="{{ true }}"><div style="{{ st.lineStyle }}"></div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;margin-bottom:22px">
+    <sc-for list="{{ trackingSteps }}" as="st" hint-placeholder-count="4">
+      <div class="text-muted" style="flex:1;font-size:10.5px;text-align:center">{{ st.label }}</div>
+    </sc-for>
+  </div>
+
+  <div class="card elev-sm" style="margin-bottom:16px">
+    <sc-for list="{{ timelineView }}" as="tl" hint-placeholder-count="4">
+      <div style="display:flex;gap:12px;padding:6px 0">
+        <div style="{{ tl.timeStyle }}">{{ tl.time }}</div>
+        <div style="{{ tl.labelStyle }}">{{ tl.label }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div class="card elev-sm" style="flex-direction:row;align-items:center;gap:12px;margin-bottom:24px">
+    <div style="width:48px;height:48px;border-radius:50%;background:var(--color-accent-2-600);display:flex;align-items:center;justify-content:center;color:var(--color-bg);font-family:var(--font-heading);flex-shrink:0">MV</div>
+    <div style="flex:1;min-width:0">
+      <div class="card-title" style="font-size:14.5px">Marcus Vance</div>
+      <div class="card-meta">Silver Honda Civic &middot; 7XYZ89</div>
+      <div class="card-meta">&#9733; 4.9 &middot; 1,420 deliveries</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div class="btn btn-secondary" style="cursor:pointer">Call</div>
+      <div class="btn btn-secondary" style="cursor:pointer">Text</div>
+    </div>
+  </div>
+
+  <div onClick="{{ backToHome }}" class="btn btn-primary btn-block" style="height:50px;font-size:14.5px;cursor:pointer;margin-top:0">Back to home</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showTabBar }}" hint-placeholder-val="{{ true }}">
+  <div style="position:absolute;bottom:0;left:0;right:0;height:78px;background:var(--color-surface);border-top:1px solid var(--color-divider);display:flex;align-items:flex-start;justify-content:space-around;padding-top:10px;z-index:8">
+    <sc-for list="{{ tabItems }}" as="tb" hint-placeholder-count="4">
+      <div onClick="{{ tb.onClick }}" style="display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;width:70px">
+        <div style="{{ tb.dotStyle }}"></div>
+        <div style="{{ tb.labelStyle }}">{{ tb.label }}</div>
+      </div>
+    </sc-for>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showModal }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Item Customization" onClick="{{ closeModal }}" style="position:absolute;inset:0;background:color-mix(in srgb,var(--color-neutral-900) 55%,transparent);z-index:10;animation:feastlyFade 0.18s ease-out"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:84%;background:var(--color-surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;z-index:11;display:flex;flex-direction:column;animation:feastlySheetUp 0.26s cubic-bezier(0.32,0.72,0,1);box-shadow:var(--shadow-lg)">
+    <div style="display:flex;justify-content:center;padding:10px 0 4px;flex-shrink:0">
+      <div style="width:36px;height:5px;border-radius:3px;background:var(--color-divider)"></div>
+    </div>
+    <div onClick="{{ closeModal }}" class="btn btn-icon btn-secondary" style="position:absolute;top:14px;right:14px;font-size:16px">&times;</div>
+    <div style="flex:1;overflow:auto;padding:8px 20px 0">
+      <image-slot id="{{ modalImgId }}" shape="rounded" radius="16" placeholder="item photo" style="width:100%;height:150px"></image-slot>
+      <div style="font-family:var(--font-heading);font-size:19px;color:var(--color-text);margin:14px 0 6px">{{ modalItem.name }}</div>
+      <div class="text-muted" style="font-size:13px;line-height:1.5;margin-bottom:10px">{{ modalItem.desc }}</div>
+      <div class="tag tag-neutral" style="margin-bottom:18px">{{ modalItem.calories }} cal</div>
+
+      <sc-for list="{{ modalGroups }}" as="g" hint-placeholder-count="2">
+        <div style="margin-bottom:20px">
+          <div style="font-family:var(--font-heading);font-size:13.5px;color:var(--color-text);margin-bottom:10px">{{ g.groupName }}</div>
+          <sc-for list="{{ g.options }}" as="o" hint-placeholder-count="3">
+            <label class="radio" style="width:100%;padding:11px 0;border-bottom:1px solid var(--color-divider)">
+              <input type="{{ g.inputType }}" name="{{ g.name }}" checked="{{ o.selected }}" onChange="{{ o.onClick }}" />
+              <span class="dot" style="{{ g.dotShapeStyle }}"></span>
+              <span style="flex:1;font-size:14px;color:var(--color-text)">{{ o.label }}</span>
+              <span class="text-muted" style="font-size:13px">{{ o.priceStr }}</span>
+            </label>
+          </sc-for>
+        </div>
+      </sc-for>
+
+      <div style="font-family:var(--font-heading);font-size:13.5px;color:var(--color-text);margin-bottom:8px">Special instructions</div>
+      <textarea value="{{ modalNotes }}" onChange="{{ setNotesHandler }}" placeholder="Allergies, extra sauce, no onions&hellip;" class="input" style="height:64px;margin-bottom:16px"></textarea>
+    </div>
+    <div style="flex-shrink:0;display:flex;align-items:center;gap:12px;padding:14px 20px 26px;border-top:1px solid var(--color-divider)">
+      <div style="display:flex;align-items:center;gap:14px;background:var(--color-bg);border-radius:var(--radius-md);padding:8px 14px">
+        <div onClick="{{ decQty }}" style="font-size:18px;font-weight:700;color:var(--color-text);cursor:pointer;width:16px;text-align:center">&minus;</div>
+        <div style="font-size:14px;font-weight:700;color:var(--color-text);width:14px;text-align:center">{{ modalQty }}</div>
+        <div onClick="{{ incQty }}" style="font-size:18px;font-weight:700;color:var(--color-text);cursor:pointer;width:16px;text-align:center">+</div>
+      </div>
+      <div onClick="{{ addToCart }}" class="btn btn-primary" style="flex:1;height:48px;font-size:14.5px;cursor:pointer">Add to cart &middot; {{ modalUnitPriceStr }}</div>
+    </div>
+  </div>
+</sc-if>
+
+</x-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const RESTAURANTS = [
+  { id: 'urban-greens', name: 'Urban Greens Bowl Co.', cuisine: 'Healthy \u2022 Vegan \u2022 Salads', priceTier: '$$', rating: 4.8, reviews: '1.2k', eta: '20\u201330 min', fee: 1.99, tags: ['Vegan','Salads','Healthy'], color: '#8fa073' },
+  { id: 'smash-sear', name: 'Smash & Sear Burgers', cuisine: 'American \u2022 Burgers \u2022 Shakes', priceTier: '$$', rating: 4.6, reviews: '850', eta: '25\u201335 min', fee: 2.99, tags: ['Burgers','American'], color: '#b2622d' },
+  { id: 'nonnas', name: 'Nonna\u2019s Brick Oven', cuisine: 'Italian \u2022 Pizza \u2022 Pasta', priceTier: '$$$', rating: 4.9, reviews: '2.1k', eta: '35\u201345 min', fee: 0.99, tags: ['Pizza','Italian'], color: '#8c491a' },
+  { id: 'sakura', name: 'Sakura Ramen & Izakaya', cuisine: 'Japanese \u2022 Ramen \u2022 Asian', priceTier: '$$', rating: 4.7, reviews: '640', eta: '30\u201340 min', fee: 2.49, tags: ['Ramen','Japanese','Halal','Sushi'], color: '#82796a' },
+  { id: 'el-barrio', name: 'El Barrio Taco Truck', cuisine: 'Mexican \u2022 Street Food', priceTier: '$', rating: 4.5, reviews: '410', eta: '15\u201325 min', fee: 0, tags: ['Tacos','Mexican','Halal'], color: '#f6a06b' },
+];
+
+const MENUS = {
+  'urban-greens': [
+    { id: 'ug1', name: 'Harvest Power Bowl', desc: 'Quinoa, roasted sweet potato, kale, chickpeas, tahini drizzle.', price: 12.95, calories: 610, tag: 'Popular', customizations: [ { groupName: 'Choose Your Protein (Required)', type: 'single', options: [ { label: 'Grilled Tofu', price: 0 }, { label: 'Grilled Chicken', price: 2.5 }, { label: 'Salmon', price: 4 } ] } ] },
+    { id: 'ug2', name: 'Green Goddess Salad', desc: 'Baby spinach, avocado, cucumber, herb yogurt dressing.', price: 10.5, calories: 380, tag: 'Salads', customizations: [] },
+    { id: 'ug3', name: 'Cold-Pressed Juice', desc: 'Apple, celery, ginger, lemon.', price: 6, calories: 120, tag: 'Drinks', customizations: [] },
+  ],
+  'smash-sear': [
+    { id: 'ss1', name: 'Trifle Double Bacon Smash', desc: 'Two 100% Angus beef patties, aged cheddar, crispy bacon, house smoked sauce, sweet pickles, toasted brioche.', price: 14.5, calories: 920, tag: 'Popular', customizations: [
+      { groupName: 'Choose Your Side (Required)', type: 'single', options: [ { label: 'Seasoned French Fries', price: 0 }, { label: 'Truffle Parmesan Fries', price: 2.5 }, { label: 'Side House Salad', price: 1.5 } ] },
+      { groupName: 'Extra Toppings (Optional)', type: 'multi', options: [ { label: 'Extra Bacon', price: 2 }, { label: 'Caramelized Onions', price: 1 }, { label: 'Avocado Slices', price: 1.75 } ] },
+    ] },
+    { id: 'ss2', name: 'Classic Cheeseburger', desc: 'Single patty, American cheese, lettuce, tomato, house sauce.', price: 10.5, calories: 640, tag: 'Popular', customizations: [ { groupName: 'Choose Your Side (Required)', type: 'single', options: [ { label: 'Seasoned Fries', price: 0 }, { label: 'Onion Rings', price: 1.5 } ] } ] },
+    { id: 'ss3', name: 'Crispy Chicken Sandwich', desc: 'Buttermilk fried chicken, pickles, spicy mayo, brioche bun.', price: 12, calories: 710, tag: 'Popular', customizations: [ { groupName: 'Choose Your Side (Required)', type: 'single', options: [ { label: 'Seasoned Fries', price: 0 }, { label: 'Side House Salad', price: 1.5 } ] } ] },
+    { id: 'ss4', name: 'Vanilla Milkshake', desc: 'Hand-spun vanilla bean shake, whipped cream.', price: 5.5, calories: 480, tag: 'Drinks', customizations: [] },
+    { id: 'ss5', name: 'Seasoned Fries', desc: 'Crispy skin-on fries, house seasoning.', price: 4.5, calories: 380, tag: 'Sides', customizations: [] },
+  ],
+  'nonnas': [
+    { id: 'nn1', name: 'Margherita Pizza', desc: 'San Marzano tomato, fior di latte, basil, olive oil.', price: 16, calories: 850, tag: 'Popular', customizations: [ { groupName: 'Size (Required)', type: 'single', options: [ { label: '12" Personal', price: 0 }, { label: '16" Large', price: 6 } ] } ] },
+    { id: 'nn2', name: 'Spaghetti Carbonara', desc: 'Guanciale, egg yolk, pecorino, cracked pepper.', price: 15, calories: 780, tag: 'Mains', customizations: [] },
+    { id: 'nn3', name: 'Tiramisu', desc: 'Espresso-soaked ladyfingers, mascarpone cream.', price: 7.5, calories: 420, tag: 'Desserts', customizations: [] },
+  ],
+  'sakura': [
+    { id: 'sk1', name: 'Tonkotsu Ramen', desc: 'Rich pork bone broth, chashu, ajitama egg, scallion, nori.', price: 14.5, calories: 720, tag: 'Popular', customizations: [ { groupName: 'Spice Level (Required)', type: 'single', options: [ { label: 'Mild', price: 0 }, { label: 'Medium', price: 0 }, { label: 'Hot', price: 0 } ] } ] },
+    { id: 'sk2', name: 'Chicken Katsu Curry', desc: 'Crispy chicken cutlet, Japanese curry, steamed rice.', price: 13, calories: 810, tag: 'Mains', customizations: [] },
+    { id: 'sk3', name: 'Gyoza (6pc)', desc: 'Pan-fried pork & cabbage dumplings, ponzu.', price: 6.5, calories: 340, tag: 'Sides', customizations: [] },
+    { id: 'sk4', name: 'Salmon & Tuna Nigiri Set (8pc)', desc: 'Fresh salmon and tuna nigiri, soy, pickled ginger, wasabi.', price: 15.5, calories: 420, tag: 'Sushi', customizations: [] },
+  ],
+  'el-barrio': [
+    { id: 'eb1', name: 'Al Pastor Tacos (3)', desc: 'Marinated pork, pineapple, cilantro, onion, corn tortilla.', price: 9, calories: 540, tag: 'Popular', customizations: [ { groupName: 'Extra Toppings (Optional)', type: 'multi', options: [ { label: 'Guacamole', price: 1.5 }, { label: 'Extra Salsa Verde', price: 0.75 }, { label: 'Cotija Cheese', price: 1 } ] } ] },
+    { id: 'eb2', name: 'Barbacoa Burrito', desc: 'Slow-braised beef, rice, beans, salsa roja, queso.', price: 10.5, calories: 890, tag: 'Mains', customizations: [] },
+    { id: 'eb3', name: 'Horchata', desc: 'House-made rice & cinnamon horchata.', price: 4, calories: 210, tag: 'Drinks', customizations: [] },
+  ],
+};
+
+const PAST_ORDERS = [
+  { id: 'o1', restaurantId: 'smash-sear', date: 'Jul 24', summary: '2\u00d7 Trifle Double Bacon Smash', total: '$37.65', items: [ { itemId: 'ss1', qty: 2, singleChoices: { 0: 0 }, multiChoices: { 0: { 0: true } } } ] },
+  { id: 'o2', restaurantId: 'urban-greens', date: 'Jul 18', summary: '1\u00d7 Harvest Power Bowl', total: '$14.95', items: [ { itemId: 'ug1', qty: 1, singleChoices: { 0: 1 } } ] },
+  { id: 'o3', restaurantId: 'sakura', date: 'Jul 10', summary: '1\u00d7 Tonkotsu Ramen, 1\u00d7 Gyoza (6pc)', total: '$28.90', items: [ { itemId: 'sk1', qty: 1, singleChoices: { 0: 2 } }, { itemId: 'sk3', qty: 1 } ] },
+];
+
+const HOME_CATEGORIES = ['Burgers','Pizza','Sushi','Vegan','Tacos','Halal','Under 30 Mins'];
+const RECENT_SEARCHES = ['Ramen','Pizza near me','Vegan'];
+const TRACKING_LABELS = ['Confirmed','Preparing','Picked up','Arriving'];
+const TIMELINE = [
+  { time: '12:10 PM', label: 'Order confirmed' },
+  { time: '12:12 PM', label: 'Kitchen preparing your food' },
+  { time: '12:28 PM', label: 'Driver picked up your order' },
+  { time: '12:35 PM', label: 'Driver approaching \u2014 ETA 4 min' },
+];
+const ETA_BY_STEP = [12, 8, 4, 1];
+const ACCOUNT_ROWS = [{ label: 'Addresses', key: 'addresses' }, { label: 'Payment methods', key: 'payment' }, { label: 'Favorites', key: 'favorites' }, { label: 'Promotions', key: 'promotions' }];
+const SUPPORT_ROWS = [{ label: 'Help & support', key: 'help' }, { label: 'Log out', key: 'logout' }];
+
+const rowStyleBase = last => ({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 0', fontSize: 14, color: 'var(--color-text)', borderBottom: last ? 'none' : '1px solid var(--color-divider)' });
+
+class Component extends DCLogic {
+  state = {
+    tab: 'home',
+    stack: [],
+    homeCategory: 'All',
+    activeCategory: 'All',
+    cart: [],
+    cartRestaurantId: null,
+    modalItem: null,
+    modalSingle: {},
+    modalMulti: {},
+    modalQty: 1,
+    modalNotes: '',
+    promoCode: '',
+    promoApplied: false,
+    promoError: '',
+    tipPercent: 18,
+    trackingStep: 0,
+    searchQuery: '',
+    profileName: 'Alex Morgan',
+    profileEmail: 'alex.morgan@email.com',
+    loggedIn: false,
+    role: null,
+    accountSheet: null,
+    addresses: [
+      { id: 'a1', label: 'Home', line: '742 Evergreen Terrace, Apt 4B, Springfield', isDefault: true },
+      { id: 'a2', label: 'Work', line: '220 Market Street, Suite 500, Springfield', isDefault: false },
+    ],
+    paymentMethods: [
+      { id: 'p1', label: 'Visa \u2022\u2022\u2022\u2022 4242', isDefault: true },
+      { id: 'p2', label: 'Apple Pay', isDefault: false },
+    ],
+    favoriteIds: ['smash-sear', 'urban-greens'],
+    adminClosedIds: [],
+    employees: [
+      { id: 'e1', name: 'Priya Shah', restaurantId: 'smash-sear', status: 'Active', salary: 3200 },
+      { id: 'e2', name: 'Marcus Vance', restaurantId: 'sakura', status: 'Active', salary: 2900 },
+      { id: 'e3', name: 'Jordan Lee', restaurantId: 'nonnas', status: 'Off shift', salary: 3050 },
+    ],
+    promotions: [
+      { id: 'pr1', code: 'HUNGRY20', desc: '20% off, applied at checkout', active: true },
+      { id: 'pr2', code: 'FREESHIP', desc: '$0 delivery over $15 (Fridays)', active: true },
+    ],
+    employeeTab: 'queue',
+    clockedIn: false,
+    clockInTime: null,
+    attendanceHistory: [
+      { day: 'Monday', status: 'Present' },
+      { day: 'Tuesday', status: 'Present' },
+      { day: 'Wednesday', status: 'Late' },
+      { day: 'Thursday', status: 'Present' },
+      { day: 'Friday', status: 'Off' },
+    ],
+    leaveBalance: 8,
+    leaveReason: '',
+    leaveDays: 1,
+    leaveRequests: [
+      { id: 'lv1', employeeId: 'e1', employeeName: 'Priya Shah', reason: 'Family event', days: 2, status: 'Pending' },
+    ],
+    notifications: [
+      { id: 'n1', text: 'Your shift on Friday was moved to 2pm\u20139pm.', read: false },
+      { id: 'n2', text: 'Salary for last month has been credited.', read: false },
+      { id: 'n3', text: 'New menu items added to Smash & Sear.', read: true },
+    ],
+    payHistory: [
+      { month: 'June 2026', amount: '$3,200' },
+      { month: 'May 2026', amount: '$3,200' },
+      { month: 'April 2026', amount: '$3,050' },
+    ],
+    loginEmail: '',
+    loginPassword: '',
+    loginRole: 'customer',
+    adminTab: 'overview',
+    employeeQueue: [
+      { id: 'Q-1201', restaurantId: 'smash-sear', items: '2\u00d7 Trifle Double Bacon Smash', status: 'Preparing' },
+      { id: 'Q-1198', restaurantId: 'nonnas', items: '1\u00d7 Margherita Pizza', status: 'Ready' },
+      { id: 'Q-1195', restaurantId: 'sakura', items: '1\u00d7 Tonkotsu Ramen', status: 'Picked Up' },
+    ],
+    helpMessage: '',
+    helpSent: false,
+  };
+
+  componentDidMount() {
+    this._timer = setInterval(() => {
+      const top = this.state.stack[this.state.stack.length - 1];
+      if (top && top.type === 'tracking' && this.state.trackingStep < 3) {
+        this.setState(s => ({ trackingStep: Math.min(3, s.trackingStep + 1) }));
+      }
+    }, 3500);
+  }
+  componentWillUnmount() { clearInterval(this._timer); }
+
+  get currentView() {
+    const top = this.state.stack[this.state.stack.length - 1];
+    return top ? top.type : this.state.tab;
+  }
+  findRestaurant(id) { return RESTAURANTS.find(r => r.id === id); }
+  findItem(restaurantId, itemId) { return (MENUS[restaurantId] || []).find(i => i.id === itemId); }
+
+  computeUnitPrice(item, singleChoices, multiChoices) {
+    let p = item.price;
+    (item.customizations || []).forEach((g, gi) => {
+      if (g.type === 'single') {
+        const oi = (singleChoices || {})[gi];
+        if (oi != null) p += g.options[oi].price;
+      } else {
+        const sel = (multiChoices || {})[gi] || {};
+        g.options.forEach((o, oi) => { if (sel[oi]) p += o.price; });
+      }
+    });
+    return p;
+  }
+  optionsSummary(item, singleChoices, multiChoices) {
+    const parts = [];
+    (item.customizations || []).forEach((g, gi) => {
+      if (g.type === 'single') {
+        const oi = (singleChoices || {})[gi];
+        if (oi != null) parts.push(g.options[oi].label);
+      } else {
+        const sel = (multiChoices || {})[gi] || {};
+        g.options.forEach((o, oi) => { if (sel[oi]) parts.push('+' + o.label); });
+      }
+    });
+    return parts.join(', ');
+  }
+
+  navigate(tab) { this.setState({ tab, stack: [], activeCategory: 'All' }); }
+  openRestaurant(id) { this.setState(s => ({ stack: [...s.stack, { type: 'restaurant', id }], activeCategory: 'All' })); }
+  openCart() { this.setState(s => ({ stack: [...s.stack, { type: 'cart' }] })); }
+  goBack() { this.setState(s => ({ stack: s.stack.slice(0, -1) })); }
+  backToHome() { this.setState({ tab: 'home', stack: [], cart: [], cartRestaurantId: null, trackingStep: 0, promoApplied: false, promoCode: '', promoError: '' }); }
+
+  openItemModal(restaurantId, item) {
+    const singleDefaults = {};
+    (item.customizations || []).forEach((g, gi) => { if (g.type === 'single') singleDefaults[gi] = 0; });
+    this.setState({ modalItem: { restaurantId, item }, modalSingle: singleDefaults, modalMulti: {}, modalQty: 1, modalNotes: '' });
+  }
+  closeModal() { this.setState({ modalItem: null }); }
+  selectSingle(gi, oi) { this.setState(s => ({ modalSingle: { ...s.modalSingle, [gi]: oi } })); }
+  toggleMulti(gi, oi) {
+    this.setState(s => {
+      const cur = { ...(s.modalMulti[gi] || {}) };
+      cur[oi] = !cur[oi];
+      return { modalMulti: { ...s.modalMulti, [gi]: cur } };
+    });
+  }
+  incQty() { this.setState(s => ({ modalQty: s.modalQty + 1 })); }
+  decQty() { this.setState(s => ({ modalQty: Math.max(1, s.modalQty - 1) })); }
+  setNotes(e) { this.setState({ modalNotes: e.target.value }); }
+
+  addToCart() {
+    const { modalItem, modalSingle, modalMulti, modalQty, modalNotes } = this.state;
+    if (!modalItem) return;
+    const { restaurantId, item } = modalItem;
+    const unitPrice = this.computeUnitPrice(item, modalSingle, modalMulti);
+    const summary = this.optionsSummary(item, modalSingle, modalMulti);
+    this.setState(s => {
+      const sameRestaurant = !s.cart.length || s.cartRestaurantId === restaurantId;
+      const nextCart = sameRestaurant ? [...s.cart] : [];
+      nextCart.push({ key: 'ci-' + Date.now() + '-' + Math.random(), restaurantId, itemId: item.id, name: item.name, qty: modalQty, unitPrice, optionsSummary: summary, notes: modalNotes });
+      return { cart: nextCart, cartRestaurantId: restaurantId, modalItem: null };
+    });
+  }
+  removeCartItem(key) { this.setState(s => ({ cart: s.cart.filter(c => c.key !== key) })); }
+
+  addReorderToCart(order) {
+    const cart = order.items.map(it => {
+      const item = this.findItem(order.restaurantId, it.itemId);
+      const unitPrice = this.computeUnitPrice(item, it.singleChoices || {}, it.multiChoices || {});
+      const summary = this.optionsSummary(item, it.singleChoices || {}, it.multiChoices || {});
+      return { key: 'ci-' + Date.now() + '-' + it.itemId, restaurantId: order.restaurantId, itemId: item.id, name: item.name, qty: it.qty, unitPrice, optionsSummary: summary, notes: '' };
+    });
+    this.setState({ cart, cartRestaurantId: order.restaurantId, tab: 'home', stack: [{ type: 'cart' }] });
+  }
+  openReorderQuick(restaurantId, itemId) {
+    const item = this.findItem(restaurantId, itemId);
+    const singleDefaults = {};
+    (item.customizations || []).forEach((g, gi) => { if (g.type === 'single') singleDefaults[gi] = 0; });
+    this.setState({ stack: [{ type: 'restaurant', id: restaurantId }], activeCategory: 'All', modalItem: { restaurantId, item }, modalSingle: singleDefaults, modalMulti: {}, modalQty: 1, modalNotes: '' });
+  }
+
+  setHomeCategory(c) { this.setState(s => ({ homeCategory: s.homeCategory === c ? 'All' : c })); }
+  setCategory(c) { this.setState({ activeCategory: c }); }
+  setSearchQuery(e) { this.setState({ searchQuery: e.target.value }); }
+  setSearchQueryValue(v) { this.setState({ searchQuery: v }); }
+  setPromoCode(e) { this.setState({ promoCode: e.target.value, promoError: '' }); }
+  applyPromo() {
+    if (this.state.promoCode.trim().toUpperCase() === 'HUNGRY20') this.setState({ promoApplied: true, promoError: '' });
+    else this.setState({ promoError: 'Invalid code', promoApplied: false });
+  }
+  setTip(p) { this.setState({ tipPercent: p }); }
+  setProfileName(e) { this.setState({ profileName: e.target.value }); }
+  setProfileEmail(e) { this.setState({ profileEmail: e.target.value }); }
+
+  login(role) { this.setState({ loggedIn: true, role, tab: 'home', stack: [] }); }
+  logout() { this.setState({ loggedIn: false, role: null, accountSheet: null, tab: 'home', stack: [], cart: [], cartRestaurantId: null }); }
+  openAccountSheet(key) { this.setState({ accountSheet: key }); }
+  closeAccountSheet() { this.setState({ accountSheet: null }); }
+
+  setAddressField(id, field, value) { this.setState(s => ({ addresses: s.addresses.map(a => a.id === id ? { ...a, [field]: value } : a) })); }
+  setDefaultAddress(id) { this.setState(s => ({ addresses: s.addresses.map(a => ({ ...a, isDefault: a.id === id })) })); }
+  removeAddress(id) { this.setState(s => ({ addresses: s.addresses.filter(a => a.id !== id) })); }
+  addAddress() { this.setState(s => ({ addresses: [...s.addresses, { id: 'a' + Date.now(), label: 'New address', line: '', isDefault: s.addresses.length === 0 }] })); }
+
+  setPaymentField(id, value) { this.setState(s => ({ paymentMethods: s.paymentMethods.map(p => p.id === id ? { ...p, label: value } : p) })); }
+  setDefaultPayment(id) { this.setState(s => ({ paymentMethods: s.paymentMethods.map(p => ({ ...p, isDefault: p.id === id })) })); }
+  removePayment(id) { this.setState(s => ({ paymentMethods: s.paymentMethods.filter(p => p.id !== id) })); }
+  addPayment() { this.setState(s => ({ paymentMethods: [...s.paymentMethods, { id: 'p' + Date.now(), label: 'New card', isDefault: s.paymentMethods.length === 0 }] })); }
+
+  removeFavorite(id) { this.setState(s => ({ favoriteIds: s.favoriteIds.filter(f => f !== id) })); }
+  toggleAdminOpen(id) { this.setState(s => ({ adminClosedIds: s.adminClosedIds.includes(id) ? s.adminClosedIds.filter(x => x !== id) : [...s.adminClosedIds, id] })); }
+  setEmployeeName(id, value) { this.setState(s => ({ employees: s.employees.map(e => e.id === id ? { ...e, name: value } : e) })); }
+  toggleEmployeeStatus(id) {
+    const cycle = ['Active', 'On break', 'Off shift'];
+    this.setState(s => ({ employees: s.employees.map(e => e.id === id ? { ...e, status: cycle[(cycle.indexOf(e.status) + 1) % cycle.length] } : e) }));
+  }
+  removeEmployee(id) { this.setState(s => ({ employees: s.employees.filter(e => e.id !== id) })); }
+  addEmployee() { this.setState(s => ({ employees: [...s.employees, { id: 'e' + Date.now(), name: 'New employee', restaurantId: RESTAURANTS[0].id, status: 'Active' }] })); }
+
+  setPromoCodeText(id, value) { this.setState(s => ({ promotions: s.promotions.map(p => p.id === id ? { ...p, code: value.toUpperCase() } : p) })); }
+  togglePromoActive(id) { this.setState(s => ({ promotions: s.promotions.map(p => p.id === id ? { ...p, active: !p.active } : p) })); }
+  removePromotion(id) { this.setState(s => ({ promotions: s.promotions.filter(p => p.id !== id) })); }
+  addPromotion() { this.setState(s => ({ promotions: [...s.promotions, { id: 'pr' + Date.now(), code: 'NEWCODE', desc: 'Describe this promo', active: true }] })); }
+  advanceQueueStatus(id) {
+    const order = ['Preparing', 'Ready', 'Picked Up'];
+    this.setState(s => ({ employeeQueue: s.employeeQueue.map(q => {
+      if (q.id !== id) return q;
+      const next = order[Math.min(order.indexOf(q.status) + 1, order.length - 1)];
+      return { ...q, status: next };
+    }) }));
+  }
+  setHelpMessage(e) { this.setState({ helpMessage: e.target.value, helpSent: false }); }
+  sendHelpMessage() { if (this.state.helpMessage.trim()) this.setState({ helpSent: true, helpMessage: '' }); }
+
+  setLoginEmail(e) { this.setState({ loginEmail: e.target.value }); }
+  setLoginPassword(e) { this.setState({ loginPassword: e.target.value }); }
+  setLoginRole(role) { this.setState({ loginRole: role }); }
+  submitLogin() { this.login(this.state.loginRole); }
+  setAdminTab(tab) { this.setState({ adminTab: tab }); }
+  setEmployeeSalary(id, value) { this.setState(s => ({ employees: s.employees.map(e => e.id === id ? { ...e, salary: Number(value) || 0 } : e) })); }
+  setEmployeeTab(tab) { this.setState({ employeeTab: tab }); }
+  setEmployeeSelfName(e) {
+    const value = e.target.value;
+    this.setState(s => ({ employees: s.employees.map((emp, i) => i === 0 ? { ...emp, name: value } : emp) }));
+  }
+  toggleClock() {
+    this.setState(s => ({ clockedIn: !s.clockedIn, clockInTime: !s.clockedIn ? new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null }));
+  }
+  setLeaveReason(e) { this.setState({ leaveReason: e.target.value }); }
+  setLeaveDays(e) { this.setState({ leaveDays: Math.max(1, Number(e.target.value) || 1) }); }
+  submitLeaveRequest() {
+    if (!this.state.leaveReason.trim()) return;
+    const me = this.state.employees[0];
+    this.setState(s => ({
+      leaveRequests: [...s.leaveRequests, { id: 'lv' + Date.now(), employeeId: me.id, employeeName: me.name, reason: s.leaveReason, days: s.leaveDays, status: 'Pending' }],
+      leaveReason: '', leaveDays: 1,
+    }));
+  }
+  setLeaveStatus(id, status) {
+    this.setState(s => ({
+      leaveRequests: s.leaveRequests.map(l => l.id === id ? { ...l, status } : l),
+      leaveBalance: status === 'Approved' ? Math.max(0, s.leaveBalance - (s.leaveRequests.find(l => l.id === id) || {}).days || 0) : s.leaveBalance,
+    }));
+  }
+  toggleNotificationRead(id) { this.setState(s => ({ notifications: s.notifications.map(n => n.id === id ? { ...n, read: true } : n) })); }
+  placeOrder() { this.setState(s => ({ stack: [...s.stack, { type: 'tracking' }], trackingStep: 0 })); }
+
+  renderVals() {
+    const s = this.state;
+    const view = this.currentView;
+    const money = n => '$' + n.toFixed(2);
+    const chipClass = active => 'tag ' + (active ? 'tag-accent' : 'tag-outline');
+
+    const homeCategoryChips = HOME_CATEGORIES.map(c => ({ label: c, className: chipClass(c === s.homeCategory), onClick: () => this.setHomeCategory(c) }));
+
+    const homeFilteredRaw = s.homeCategory === 'All' ? RESTAURANTS : RESTAURANTS.filter(r => r.tags.some(t => t.toLowerCase().includes(s.homeCategory.toLowerCase())) || (s.homeCategory === 'Under 30 Mins' && parseInt(r.eta) <= 30));
+    const decorate = (r, prefix) => ({ ...r, feeStr: r.fee > 0 ? money(r.fee) : 'Free', isHalal: r.tags.includes('Halal'), thumbId: 'thumb-' + prefix + '-' + r.id, onClick: () => this.openRestaurant(r.id) });
+    const homeRestaurants = homeFilteredRaw.map(r => decorate(r, 'home'));
+
+    const reorderHomeItems = [
+      { restaurantId: 'smash-sear', itemId: 'ss1' },
+      { restaurantId: 'urban-greens', itemId: 'ug1' },
+    ].map(x => {
+      const restaurant = this.findRestaurant(x.restaurantId);
+      const item = this.findItem(x.restaurantId, x.itemId);
+      return { ...x, restaurant, item, photoId: 'thumb-reorder-' + x.itemId, onClick: () => this.openReorderQuick(x.restaurantId, x.itemId) };
+    });
+
+    const q = s.searchQuery.trim().toLowerCase();
+    const searchResultsRaw = q ? RESTAURANTS.filter(r => r.name.toLowerCase().includes(q) || r.cuisine.toLowerCase().includes(q)) : RESTAURANTS;
+    const searchResultsView = searchResultsRaw.map(r => decorate(r, 'search'));
+    const recentSearchChips = RECENT_SEARCHES.map(label => ({ label, onClick: () => this.setSearchQueryValue(label) }));
+
+    const pastOrdersView = PAST_ORDERS.map(o => ({ ...o, restaurantName: this.findRestaurant(o.restaurantId).name, onReorder: () => this.addReorderToCart(o) }));
+
+    const accountRows = ACCOUNT_ROWS.map((row, i) => ({ label: row.label, rowStyle: { ...rowStyleBase(i === ACCOUNT_ROWS.length - 1), cursor: 'pointer' }, onClick: () => this.openAccountSheet(row.key) }));
+    const supportRows = SUPPORT_ROWS.map((row, i) => ({ label: row.label, rowStyle: { ...rowStyleBase(i === SUPPORT_ROWS.length - 1), cursor: 'pointer' }, onClick: row.key === 'logout' ? () => this.logout() : () => this.openAccountSheet(row.key) }));
+
+    const loginRoleDefs = [
+      { role: 'customer', title: 'Customer', desc: 'Order food, track deliveries, manage your account.' },
+      { role: 'admin', title: 'Admin', desc: 'Oversee restaurants, orders and performance.' },
+      { role: 'employee', title: 'Employee', desc: 'Manage the kitchen order queue.' },
+    ];
+    const loginRoles = loginRoleDefs.map(r => ({ ...r, selected: s.loginRole === r.role, onSelect: () => this.setLoginRole(r.role) }));
+    const loginRoleHint = (loginRoleDefs.find(r => r.role === s.loginRole) || {}).desc || '';
+
+    const addressesView = s.addresses.map(a => ({ ...a, defaultLabel: a.isDefault ? 'Default' : 'Set as default', defaultClass: 'tag ' + (a.isDefault ? 'tag-accent' : 'tag-outline'), onLabelChange: e => this.setAddressField(a.id, 'label', e.target.value), onLineChange: e => this.setAddressField(a.id, 'line', e.target.value), onSetDefault: () => this.setDefaultAddress(a.id), onRemove: () => this.removeAddress(a.id) }));
+    const paymentMethodsView = s.paymentMethods.map(p => ({ ...p, defaultLabel: p.isDefault ? 'Default' : 'Set as default', defaultClass: 'tag ' + (p.isDefault ? 'tag-accent' : 'tag-outline'), onLabelChange: e => this.setPaymentField(p.id, e.target.value), onSetDefault: () => this.setDefaultPayment(p.id), onRemove: () => this.removePayment(p.id) }));
+    const favoritesView = s.favoriteIds.map(id => this.findRestaurant(id)).filter(Boolean).map(r => ({ name: r.name, cuisine: r.cuisine, onRemove: () => this.removeFavorite(r.id) }));
+
+    const adminStats = [
+      { label: 'Orders today', value: '128' },
+      { label: 'Revenue today', value: '$3,214' },
+      { label: 'Active couriers', value: '14' },
+    ];
+    const adminRestaurants = RESTAURANTS.map(r => {
+      const closed = s.adminClosedIds.includes(r.id);
+      return { name: r.name, cuisine: r.cuisine, statusLabel: closed ? 'Closed' : 'Open', badgeClass: 'tag ' + (closed ? 'tag-outline' : 'tag-accent-2'), onToggle: () => this.toggleAdminOpen(r.id) };
+    });
+    const employeesView = s.employees.map(e => ({ ...e, restaurantName: (this.findRestaurant(e.restaurantId) || {}).name || 'Unassigned', statusClass: 'tag ' + (e.status === 'Active' ? 'tag-accent-2' : e.status === 'On break' ? 'tag-accent' : 'tag-outline'), onNameChange: ev => this.setEmployeeName(e.id, ev.target.value), onSalaryChange: ev => this.setEmployeeSalary(e.id, ev.target.value), onToggleStatus: () => this.toggleEmployeeStatus(e.id), onRemove: () => this.removeEmployee(e.id) }));
+    const promotionsView = s.promotions.map(p => ({ ...p, activeLabel: p.active ? 'Active' : 'Paused', activeClass: 'tag ' + (p.active ? 'tag-accent-2' : 'tag-outline'), onCodeChange: ev => this.setPromoCodeText(p.id, ev.target.value), onToggleActive: () => this.togglePromoActive(p.id), onRemove: () => this.removePromotion(p.id) }));
+    const adminLeaveRequestsView = s.leaveRequests.map(l => ({ ...l, isPending: l.status === 'Pending', statusClass: 'tag ' + (l.status === 'Approved' ? 'tag-accent-2' : l.status === 'Rejected' ? 'tag-outline' : 'tag-accent'), onApprove: () => this.setLeaveStatus(l.id, 'Approved'), onReject: () => this.setLeaveStatus(l.id, 'Rejected') }));
+    const adminTabTitles = { overview: 'Overview', team: 'Team', salary: 'Salary', leave: 'Leave requests', promotions: 'Promotions' };
+    const adminTabDefs = [{ id: 'overview', label: 'Overview' }, { id: 'team', label: 'Team' }, { id: 'salary', label: 'Salary' }, { id: 'leave', label: 'Leave' }, { id: 'promotions', label: 'Promos' }];
+    const adminTabItems = adminTabDefs.map(t => {
+      const active = s.adminTab === t.id;
+      return { label: t.label, onClick: () => this.setAdminTab(t.id), dotStyle: { width: 5, height: 5, borderRadius: '50%', background: active ? 'var(--color-accent)' : 'transparent' }, labelStyle: { fontSize: 11, fontWeight: active ? 700 : 500, color: active ? 'var(--color-accent-700)' : 'var(--color-text)', opacity: active ? 1 : 0.55 } };
+    });
+
+    const me = s.employees[0] || { name: '', restaurantId: null, salary: 0 };
+    const employeeTabTitles = { queue: 'Order queue', attendance: 'Attendance', leave: 'Leave', salary: 'Salary', profile: 'Profile' };
+    const employeeTabDefs = [
+      { id: 'queue', label: 'Queue' }, { id: 'attendance', label: 'Attendance' }, { id: 'leave', label: 'Leave' }, { id: 'salary', label: 'Salary' }, { id: 'profile', label: 'Profile' },
+    ];
+    const employeeTabItems = employeeTabDefs.map(t => {
+      const active = s.employeeTab === t.id;
+      return { label: t.label, onClick: () => this.setEmployeeTab(t.id), dotStyle: { width: 5, height: 5, borderRadius: '50%', background: active ? 'var(--color-accent)' : 'transparent' }, labelStyle: { fontSize: 10.5, fontWeight: active ? 700 : 500, color: active ? 'var(--color-accent-700)' : 'var(--color-text)', opacity: active ? 1 : 0.55 } };
+    });
+    const attendanceHistoryView = s.attendanceHistory.map(a => ({ ...a, statusClass: 'tag ' + (a.status === 'Present' ? 'tag-accent-2' : a.status === 'Late' ? 'tag-accent' : 'tag-outline') }));
+    const leaveRequestsView = s.leaveRequests.filter(l => l.employeeId === me.id).map(l => ({ ...l, statusClass: 'tag ' + (l.status === 'Approved' ? 'tag-accent-2' : l.status === 'Rejected' ? 'tag-outline' : 'tag-accent') }));
+    const payHistoryView = s.payHistory;
+    const notificationsView = s.notifications.map(n => ({ ...n, onRead: () => this.toggleNotificationRead(n.id), rowStyle: { display: 'flex', gap: 8, alignItems: 'flex-start', padding: '10px 0', borderBottom: '1px solid var(--color-divider)', cursor: 'pointer', opacity: n.read ? 0.6 : 1 }, dotStyle: { width: 6, height: 6, borderRadius: '50%', background: n.read ? 'transparent' : 'var(--color-accent)', marginTop: 6, flexShrink: 0 } }));
+    const unreadCount = s.notifications.filter(n => !n.read).length;
+    const queueOrder = ['Preparing', 'Ready', 'Picked Up'];
+    const employeeQueueView = s.employeeQueue.map(q => {
+      const restaurant = this.findRestaurant(q.restaurantId);
+      const idx = queueOrder.indexOf(q.status);
+      const canAdvance = idx < queueOrder.length - 1;
+      return { id: q.id, restaurant: restaurant.name, items: q.items, status: q.status, statusClass: 'tag ' + (q.status === 'Picked Up' ? 'tag-accent-2' : q.status === 'Ready' ? 'tag-accent' : 'tag-neutral'), canAdvance, nextLabel: canAdvance ? 'Mark ' + queueOrder[idx + 1] : '', onAdvance: () => this.advanceQueueStatus(q.id) };
+    });
+
+    let restaurant = null, restaurantCategoryChips = [], filteredMenuView = [];
+    const restStackEntry = s.stack.find(e => e.type === 'restaurant');
+    if (restStackEntry) {
+      restaurant = { ...this.findRestaurant(restStackEntry.id), feeStr: this.findRestaurant(restStackEntry.id).fee > 0 ? money(this.findRestaurant(restStackEntry.id).fee) + ' delivery' : 'Free delivery' };
+      const items = MENUS[restStackEntry.id];
+      const tags = Array.from(new Set(items.map(i => i.tag)));
+      restaurantCategoryChips = ['All', ...tags].map(c => ({ label: c, className: chipClass(c === s.activeCategory), onClick: () => this.setCategory(c) }));
+      const filtered = s.activeCategory === 'All' ? items : items.filter(i => i.tag === s.activeCategory);
+      filteredMenuView = filtered.map(item => ({ ...item, priceStr: money(item.price), thumbId: 'thumb-menu-' + item.id, onClick: () => this.openItemModal(restStackEntry.id, item) }));
+    }
+
+    const cartSubtotal = s.cart.reduce((sum, c) => sum + c.unitPrice * c.qty, 0);
+    const cartRestaurant = s.cartRestaurantId ? this.findRestaurant(s.cartRestaurantId) : null;
+    const deliveryFee = cartRestaurant ? cartRestaurant.fee : 0;
+    const serviceFee = cartSubtotal * 0.15;
+    const tax = cartSubtotal * 0.09;
+    const tip = cartSubtotal * (s.tipPercent / 100);
+    const promoDiscount = s.promoApplied ? cartSubtotal * 0.2 : 0;
+    const grandTotal = Math.max(0, cartSubtotal + deliveryFee + serviceFee + tax + tip - promoDiscount);
+    const cartCount = s.cart.reduce((n, c) => n + c.qty, 0);
+    const cartItemsView = s.cart.map(c => ({ ...c, lineTotal: money(c.unitPrice * c.qty), hasOptions: !!c.optionsSummary, onRemove: () => this.removeCartItem(c.key) }));
+
+    const tipOptions = [0, 15, 18, 20].map(p => ({ label: p === 0 ? 'No tip' : p + '%', onClick: () => this.setTip(p), className: chipClass(p === s.tipPercent) }));
+
+    let modalItemObj = null, modalGroupsView = [], modalUnitPriceStr = '$0.00', modalImgId = '';
+    if (s.modalItem) {
+      modalItemObj = s.modalItem.item;
+      modalImgId = 'modal-photo-' + modalItemObj.id;
+      const unitPrice = this.computeUnitPrice(modalItemObj, s.modalSingle, s.modalMulti);
+      modalUnitPriceStr = money(unitPrice * s.modalQty);
+      modalGroupsView = (modalItemObj.customizations || []).map((g, gi) => ({
+        groupName: g.groupName, type: g.type, inputType: g.type === 'single' ? 'radio' : 'checkbox', name: 'group-' + gi,
+        dotShapeStyle: g.type === 'single' ? {} : { borderRadius: 6 },
+        options: g.options.map((o, oi) => {
+          const selected = g.type === 'single' ? s.modalSingle[gi] === oi : !!(s.modalMulti[gi] || {})[oi];
+          return { label: o.label, priceStr: o.price > 0 ? '+' + money(o.price) : '', selected, onClick: g.type === 'single' ? () => this.selectSingle(gi, oi) : () => this.toggleMulti(gi, oi) };
+        }),
+      }));
+    }
+
+    const trackingStep = s.trackingStep;
+    const trackingSteps = TRACKING_LABELS.map((label, i) => {
+      const done = i <= trackingStep;
+      return {
+        label,
+        dotStyle: { width: 14, height: 14, borderRadius: '50%', flexShrink: 0, background: done ? 'var(--color-accent)' : 'var(--color-neutral-300)' },
+        showLine: i < TRACKING_LABELS.length - 1,
+        lineStyle: { flex: 1, height: 2, background: i < trackingStep ? 'var(--color-accent)' : 'var(--color-neutral-300)' },
+      };
+    });
+    const timelineView = TIMELINE.map((t, i) => ({
+      time: t.time, label: t.label,
+      timeStyle: { width: 70, flexShrink: 0, fontSize: 12, fontWeight: 600, color: i <= trackingStep ? 'var(--color-text)' : 'var(--color-neutral-400)' },
+      labelStyle: { fontSize: 12.5, color: i <= trackingStep ? 'var(--color-text)' : 'var(--color-neutral-400)', opacity: i <= trackingStep ? 0.8 : 1 },
+    }));
+
+    const tabDef = [
+      { id: 'home', label: 'Home', onClick: () => this.navigate('home') },
+      { id: 'search', label: 'Search', onClick: () => this.navigate('search') },
+      { id: 'orders', label: 'Orders', onClick: () => this.navigate('orders') },
+      { id: 'account', label: 'Account', onClick: () => this.navigate('account') },
+    ];
+    const tabItems = tabDef.map(t => {
+      const active = view === t.id;
+      return { label: t.label, onClick: t.onClick, dotStyle: { width: 5, height: 5, borderRadius: '50%', background: active ? 'var(--color-accent)' : 'transparent' }, labelStyle: { fontSize: 11, fontWeight: active ? 700 : 500, color: active ? 'var(--color-accent-700)' : 'var(--color-text)', opacity: active ? 1 : 0.55 } };
+    });
+
+    return {
+      showLogin: !s.loggedIn,
+      showAdminApp: s.loggedIn && s.role === 'admin',
+      showEmployeeApp: s.loggedIn && s.role === 'employee',
+      loginRoles, adminStats, adminRestaurants, employeeQueueView, logout: () => this.logout(),
+      adminTabTitle: adminTabTitles[s.adminTab], adminTabItems,
+      totalPayrollStr: '$' + s.employees.reduce((sum, e) => sum + (e.salary || 0), 0).toLocaleString(),
+      showAdminOverview: s.adminTab === 'overview', showAdminTeam: s.adminTab === 'team', showAdminSalary: s.adminTab === 'salary', showAdminLeave: s.adminTab === 'leave', showAdminPromotions: s.adminTab === 'promotions',
+      employeesView, addEmployee: () => this.addEmployee(),
+      promotionsView, addPromotion: () => this.addPromotion(),
+      adminLeaveRequestsView, leaveRequestsEmpty: adminLeaveRequestsView.length === 0,
+      loginEmail: s.loginEmail, loginPassword: s.loginPassword, setLoginEmail: e => this.setLoginEmail(e), setLoginPassword: e => this.setLoginPassword(e),
+      loginRoleHint, submitLogin: () => this.submitLogin(),
+      employeeTabTitle: employeeTabTitles[s.employeeTab], employeeTabItems, unreadLabel: unreadCount > 0 ? unreadCount + ' new' : 'Up to date',
+      showQueueTab: s.employeeTab === 'queue', showAttendanceTab: s.employeeTab === 'attendance', showLeaveTab: s.employeeTab === 'leave', showSalaryTab: s.employeeTab === 'salary', showProfileTab: s.employeeTab === 'profile',
+      attendanceStatusLabel: s.clockedIn ? 'Clocked in' : 'Not clocked in', clockDisplay: s.clockedIn ? 'Since ' + s.clockInTime : '\u2014', clockButtonLabel: s.clockedIn ? 'Clock out' : 'Clock in', toggleClock: () => this.toggleClock(),
+      attendanceHistoryView,
+      leaveBalance: s.leaveBalance, leaveReason: s.leaveReason, setLeaveReason: e => this.setLeaveReason(e), leaveDays: s.leaveDays, setLeaveDays: e => this.setLeaveDays(e), submitLeaveRequest: () => this.submitLeaveRequest(), leaveRequestsView,
+      salaryAmountStr: '$' + (me.salary || 0).toLocaleString(), payHistoryView,
+      employeeInitials: (me.name || '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'E',
+      employeeName: me.name, setEmployeeSelfName: e => this.setEmployeeSelfName(e), employeeRestaurantName: (this.findRestaurant(me.restaurantId) || {}).name || 'Unassigned',
+      notificationsView,
+      showHome: s.loggedIn && s.role === 'customer' && view === 'home', showSearch: s.loggedIn && s.role === 'customer' && view === 'search', showOrders: s.loggedIn && s.role === 'customer' && view === 'orders', showAccount: s.loggedIn && s.role === 'customer' && view === 'account',
+      showRestaurant: s.loggedIn && s.role === 'customer' && view === 'restaurant', showCart: s.loggedIn && s.role === 'customer' && view === 'cart', showTracking: s.loggedIn && s.role === 'customer' && view === 'tracking',
+      showModal: !!s.modalItem,
+      showTabBar: s.loggedIn && s.role === 'customer' && s.stack.length === 0 && !s.modalItem,
+      showCartFooter: view === 'cart' && !s.modalItem,
+      showAccountSheet: !!s.accountSheet,
+      isAddressesSheet: s.accountSheet === 'addresses', isPaymentSheet: s.accountSheet === 'payment', isFavoritesSheet: s.accountSheet === 'favorites', isPromotionsSheet: s.accountSheet === 'promotions', isHelpSheet: s.accountSheet === 'help',
+      accountSheetTitle: { addresses: 'Addresses', payment: 'Payment methods', favorites: 'Favorites', promotions: 'Promotions', help: 'Help & support' }[s.accountSheet] || '',
+      closeAccountSheet: () => this.closeAccountSheet(),
+      addressesView, addAddress: () => this.addAddress(),
+      paymentMethodsView, addPayment: () => this.addPayment(),
+      favoritesView, favoritesEmpty: favoritesView.length === 0,
+      helpMessage: s.helpMessage, setHelpMessage: e => this.setHelpMessage(e), sendHelpMessage: () => this.sendHelpMessage(),
+      helpSendLabel: s.helpSent ? 'Message sent \u2014 we\u2019ll reply within a day' : 'Send message',
+      homeEmptyState: homeRestaurants.length === 0,
+      homeCategoryChips, homeRestaurants, reorderHomeItems,
+      navSearch: () => this.navigate('search'),
+      searchQuery: s.searchQuery, onSearchChange: e => this.setSearchQuery(e),
+      showRecentSearches: !s.searchQuery, recentSearchChips,
+      searchResultsLabel: q ? searchResultsView.length + ' results' : 'All restaurants',
+      searchResultsView,
+      pastOrdersView, accountRows, supportRows,
+      profileName: s.profileName, profileEmail: s.profileEmail,
+      profileInitials: s.profileName.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'A',
+      setProfileName: e => this.setProfileName(e), setProfileEmail: e => this.setProfileEmail(e),
+      restaurant, restaurantCategoryChips, filteredMenuView,
+      heroId: restaurant ? 'hero-' + restaurant.id : 'hero-none',
+      goBack: () => this.goBack(), openCart: () => this.openCart(),
+      cartHasItems: s.cart.length > 0, cartCount, cartSubtotalStr: money(cartSubtotal),
+      cartIsEmpty: s.cart.length === 0, cartItemsView,
+      promoCode: s.promoCode, setPromoCodeHandler: e => this.setPromoCode(e), applyPromo: () => this.applyPromo(),
+      promoApplied: s.promoApplied, promoError: s.promoError, promoErrorShown: !!s.promoError,
+      deliveryFeeStr: money(deliveryFee), serviceFeeStr: money(serviceFee), taxStr: money(tax), tipStr: money(tip),
+      promoDiscountStr: '-' + money(promoDiscount), grandTotalStr: money(grandTotal),
+      tipOptions, placeOrder: () => this.placeOrder(),
+      modalItem: modalItemObj, modalGroups: modalGroupsView, modalQty: s.modalQty, modalNotes: s.modalNotes,
+      modalUnitPriceStr, modalImgId,
+      closeModal: () => this.closeModal(), addToCart: () => this.addToCart(),
+      incQty: () => this.incQty(), decQty: () => this.decQty(), setNotesHandler: e => this.setNotes(e),
+      etaMinutes: ETA_BY_STEP[trackingStep], trackingSteps, timelineView,
+      backToHome: () => this.backToHome(),
+      mapStyle: { width: '100%', height: 170, borderRadius: 16, background: 'repeating-linear-gradient(135deg,var(--color-neutral-200),var(--color-neutral-200) 8px,var(--color-neutral-100) 8px,var(--color-neutral-100) 16px)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'ui-monospace,monospace', fontSize: 11, color: 'var(--color-neutral-600)' },
+      tabItems,
+    };
+  }
+}
+
+</script>
+</body>
+</html>
